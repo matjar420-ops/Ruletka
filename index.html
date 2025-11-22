@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ruletka 3 kolory</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #eee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .game-container {
+      background: #222;
+      padding: 20px 25px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.6);
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+
+    .balance {
+      margin-bottom: 5px;
+      font-size: 16px;
+    }
+
+    .timer {
+      font-size: 14px;
+      margin-bottom: 10px;
+      opacity: 0.9;
+    }
+
+    .layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .left, .right {
+      flex: 1 1 220px;
+    }
+
+    .wheel-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    #wheelCanvas {
+      background: #111;
+      border-radius: 50%;
+      border: 6px solid #444;
+      box-shadow: 0 0 10px rgba(0,0,0,0.8);
+    }
+
+    /* STRZAŁKA – obrócona o 180° */
+    .pointer {
+      width: 0;
+      height: 0;
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+      border-left: 18px solid #e74c3c;
+      position: absolute;
+      top: 50%;
+      right: -4px;
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    .wheel-center-label {
+      margin-top: 6px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .bet-section {
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .bet-section label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: none;
+      margin-bottom: 6px;
+      box-sizing: border-box;
+    }
+
+    .bet-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .bet-btn {
+      flex: 1 1 30%;
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+      background: #444;
+      color: #fff;
+      transition: transform 0.1s, opacity 0.1s;
+    }
+
+    .bet-btn:active {
+      transform: scale(0.95);
+      opacity: 0.8;
+    }
+
+    .bet-btn.primary {
+      background: #3498db;
+    }
+
+    .colors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .color-option {
+      flex: 1 1 30%;
+      margin: 0;
+    }
+
+    .color-option input {
+      display: none;
+    }
+
+    .color-label {
+      display: block;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      border: 2px solid transparent;
+      text-align: center;
+    }
+
+    .color-label.yellow {
+      background: #f1c40f;
+      color: #000;
+    }
+
+    .color-label.black {
+      background: #000;
+      color: #fff;
+    }
+
+    .color-label.green {
+      background: #2ecc71;
+      color: #000;
+    }
+
+    .color-option input:checked + .color-label {
+      border-color: #fff;
+      box-shadow: 0 0 8px rgba(255,255,255,0.7);
+    }
+
+    button#spinBtn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      background: #e67e22;
+      color: #fff;
+      font-weight: bold;
+      transition: transform 0.1s, box-shadow 0.1s, opacity 0.1s;
+      margin-top: 4px;
+    }
+
+    button#spinBtn:active {
+      transform: scale(0.97);
+      box-shadow: 0 0 8px rgba(255,255,255,0.4);
+      opacity: 0.9;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .result {
+      margin-top: 10px;
+      font-size: 15px;
+      min-height: 40px;
+    }
+
+    /* przycisk Dodaj żetony */
+    #addChipsBtn {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      background: #27ae60;
+      color: #fff;
+      font-weight: bold;
+      display: none;
+    }
+
+    .stats {
+      margin-top: 10px;
+      font-size: 13px;
+      text-align: left;
+      background: #1a1a1a;
+      padding: 8px;
+      border-radius: 8px;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .history {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #ccc;
+      max-height: 120px;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .history-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .history-entry {
+      margin-bottom: 2px;
+    }
+
+    /* EKRAN OSTATNICH WYNIKÓW */
+    .results-screen {
+      margin-top: 10px;
+      font-size: 13px;
+      text-align: left;
+      background: #1a1a1a;
+      padding: 8px;
+      border-radius: 8px;
+    }
+
+    .results-screen-title {
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .results-screen-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .result-square {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      border: 1px solid #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>Ruletka 3 kolory</h1>
+    <div class="balance">Saldo: <span id="balance">1000</span> żetonów</div>
+    <div class="timer">Następny spin za: <span id="timerValue">-</span>s</div>
+
+    <div class="layout">
+      <!-- LEWA: KOŁO -->
+      <div class="left">
+        <div class="wheel-wrapper">
+          <canvas id="wheelCanvas" width="220" height="220"></canvas>
+          <div class="pointer"></div>
+        </div>
+        <div class="wheel-center-label" id="wheelLabel">Kliknij "Zakręć!"</div>
+      </div>
+
+      <!-- PRAWA: ZAKŁAD / OPCJE -->
+      <div class="right">
+        <div class="bet-section">
+          <label for="betAmount">Wysokość zakładu:</label>
+          <input type="number" id="betAmount" value="10" min="1" />
+          <div class="bet-buttons">
+            <button class="bet-btn" data-bet="10">10</button>
+            <button class="bet-btn" data-bet="50">50</button>
+            <button class="bet-btn" data-bet="100">100</button>
+            <button class="bet-btn" data-bet="200">200</button>
+            <button class="bet-btn" data-bet="500">500</button>
+            <button class="bet-btn" data-bet="1000">1000</button>
+            <button class="bet-btn primary" id="doubleBetBtn">Stawka x2</button>
+          </div>
+        </div>
+
+        <div class="bet-section">
+          <label>Wybierz kolor:</label>
+          <div class="colors">
+            <div class="color-option">
+              <input type="radio" id="yellow" name="color" value="yellow" checked />
+              <label class="color-label yellow" for="yellow">Żółty (49%)</label>
+            </div>
+            <div class="color-option">
+              <input type="radio" id="green" name="color" value="green" />
+              <label class="color-label green" for="green">Zielony (2%)</label>
+            </div>
+            <div class="color-option">
+              <input type="radio" id="black" name="color" value="black" />
+              <label class="color-label black" for="black">Czarny (49%)</label>
+            </div>
+          </div>
+        </div>
+
+        <button id="spinBtn">Zakręć!</button>
+      </div>
+    </div>
+
+    <div class="result" id="result"></div>
+    <button id="addChipsBtn">Dodaj żetony</button>
+
+    <div class="stats">
+      <div><strong>Statystyki losowań:</strong></div>
+      <div class="stats-row">
+        <span>Żółty:</span> <span id="yellowCount">0</span>
+      </div>
+      <div class="stats-row">
+        <span>Zielony:</span> <span id="greenCount">0</span>
+      </div>
+      <div class="stats-row">
+        <span>Czarny:</span> <span id="blackCount">0</span>
+      </div>
+      <div class="stats-row">
+        <span>Łącznie spinów:</span> <span id="totalSpins">0</span>
+      </div>
+    </div>
+
+    <!-- EKRAN OSTATNICH 13 WYNIKÓW -->
+    <div class="results-screen">
+      <div class="results-screen-title">Ostatnie 13 wyników:</div>
+      <div class="results-screen-row" id="resultsScreenRow"></div>
+    </div>
+
+    <div class="history" id="history">
+      <div class="history-title">Historia losowań:</div>
+    </div>
+  </div>
+
+  <!-- DŹWIĘKI -->
+  <audio id="spinSound" src="spin.mp3" preload="auto"></audio>
+  <audio id="gameOverSound" src="gameover.mp3" preload="auto"></audio>
+
+  <script>
+    const balanceEl = document.getElementById('balance');
+    const betAmountEl = document.getElementById('betAmount');
+    const resultEl = document.getElementById('result');
+    const spinBtn = document.getElementById('spinBtn');
+    const addChipsBtn = document.getElementById('addChipsBtn');
+    const historyEl = document.getElementById('history');
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const wheelLabel = document.getElementById('wheelLabel');
+    const spinSound = document.getElementById('spinSound');
+    const gameOverSound = document.getElementById('gameOverSound');
+    const timerValueEl = document.getElementById('timerValue');
+
+    const yellowCountEl = document.getElementById('yellowCount');
+    const greenCountEl = document.getElementById('greenCount');
+    const blackCountEl = document.getElementById('blackCount');
+    const totalSpinsEl = document.getElementById('totalSpins');
+
+    const betButtons = document.querySelectorAll('.bet-btn[data-bet]');
+    const doubleBetBtn = document.getElementById('doubleBetBtn');
+
+    const resultsScreenRow = document.getElementById('resultsScreenRow');
+    let lastResults = [];
+
+    let balance = 1000;
+
+    let yellowCount = 0;
+    let greenCount = 0;
+    let blackCount = 0;
+    let totalSpins = 0;
+
+    let isSpinning = false;
+    let currentRotation = 0; // w radianach
+
+    let countdown = 0;
+    let countdownInterval = null;
+
+    const ctx = wheelCanvas.getContext('2d');
+    const cx = wheelCanvas.width / 2;
+    const cy = wheelCanvas.height / 2;
+    const radius = wheelCanvas.width / 2 - 6;
+
+    const segmentCount = 100;
+    const segmentAngle = 2 * Math.PI / segmentCount;
+
+    const segments = [];
+    const indicesByColor = {
+      yellow: [],
+      black: [],
+      green: []
+    };
+
+    // 100 segmentów: naprzemiennie żółty/czarny, z dwoma zielonymi (łącznie 49 żółtych, 49 czarnych, 2 zielone)
+    (function initSegments() {
+      for (let i = 0; i < segmentCount; i++) {
+        let color = (i % 2 === 0) ? 'yellow' : 'black';
+        segments.push(color);
+      }
+
+      // dwa zielone segmenty
+      const greenIndex1 = 20; // był żółty
+      const greenIndex2 = 71; // był czarny
+      segments[greenIndex1] = 'green';
+      segments[greenIndex2] = 'green';
+
+      for (let i = 0; i < segmentCount; i++) {
+        const c = segments[i];
+        indicesByColor[c].push(i);
+      }
+    })();
+
+    function drawWheel(rotation) {
+      ctx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotation);
+
+      for (let i = 0; i < segmentCount; i++) {
+        const start = i * segmentAngle;
+        const end = start + segmentAngle;
+
+        let fill;
+        switch (segments[i]) {
+          case 'yellow': fill = '#f1c40f'; break;
+          case 'black':  fill = '#000000'; break;
+          case 'green':  fill = '#2ecc71'; break;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    drawWheel(currentRotation);
+
+    function getChosenColor() {
+      const radios = document.querySelectorAll('input[name="color"]');
+      for (const r of radios) {
+        if (r.checked) return r.value;
+      }
+      return null;
+    }
+
+    // Ustawianie betu przyciskami
+    betButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = parseInt(btn.getAttribute('data-bet'), 10);
+        betAmountEl.value = v;
+      });
+    });
+
+    // Stawka x2
+    doubleBetBtn.addEventListener('click', () => {
+      let bet = parseInt(betAmountEl.value, 10) || 0;
+      bet = bet * 2;
+      if (bet < 1) bet = 1;
+      betAmountEl.value = bet;
+    });
+
+    function spin() {
+      if (isSpinning) return;
+
+      let bet = parseInt(betAmountEl.value, 10);
+      if (isNaN(bet) || bet <= 0) {
+        resultEl.textContent = 'Podaj poprawną kwotę zakładu.';
+        return;
+      }
+
+      if (bet > balance) {
+        resultEl.textContent = 'Nie masz tylu żetonów!';
+        return;
+      }
+
+      const chosenColor = getChosenColor();
+      if (!chosenColor) {
+        resultEl.textContent = 'Wybierz kolor przed zakręceniem.';
+        return;
+      }
+
+      // SZANSE: żółty 49%, czarny 49%, zielony 2%
+      const rand = Math.random();
+      let rolledColor;
+      if (rand < 0.49) {
+        rolledColor = 'yellow';
+      } else if (rand < 0.98) {
+        rolledColor = 'black';
+      } else {
+        rolledColor = 'green';
+      }
+
+      const colorIndices = indicesByColor[rolledColor];
+      const chosenIndex =
+        colorIndices[Math.floor(Math.random() * colorIndices.length)];
+
+      const segmentCenterAngle = (chosenIndex + 0.5) * segmentAngle;
+      const baseRotation = -segmentCenterAngle;
+      const twoPi = 2 * Math.PI;
+      const extraSpins = 5;
+
+      const k = Math.ceil((currentRotation + extraSpins * twoPi + segmentCenterAngle) / twoPi);
+      const targetRotation = baseRotation + k * twoPi;
+
+      const duration = 3000;
+      const startRotation = currentRotation;
+      const startTime = performance.now();
+      isSpinning = true;
+      spinBtn.disabled = true;
+      wheelLabel.textContent = 'Kręci się...';
+      resultEl.textContent = '';
+
+      // Dźwięk
+      spinSound.pause();
+      spinSound.currentTime = 0;
+      spinSound.play().catch(() => {});
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        let t = elapsed / duration;
+        if (t > 1) t = 1;
+
+        const progress = easeOutCubic(t);
+        currentRotation = startRotation + (targetRotation - startRotation) * progress;
+        drawWheel(currentRotation);
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          finishSpin(rolledColor, chosenColor, bet);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    function finishSpin(rolledColor, chosenColor, bet) {
+      balance -= bet;
+
+      let win = 0;
+      if (rolledColor === chosenColor) {
+        if (rolledColor === 'green') {
+          win = bet * 25;  // zielony – duża wygrana
+        } else {
+          win = bet * 2;   // żółty/czarny – x2
+        }
+        balance += win;
+        resultEl.textContent =
+          `Wypadł kolor ${translateColor(rolledColor)}! Wygrałeś ${win} żetonów.`;
+      } else {
+        resultEl.textContent =
+          `Wypadł kolor ${translateColor(rolledColor)}. Przegrałeś ${bet} żetonów.`;
+      }
+
+      balanceEl.textContent = balance;
+      wheelLabel.textContent = translateColorShort(rolledColor);
+
+      if (rolledColor === 'yellow') yellowCount++;
+      if (rolledColor === 'green')  greenCount++;
+      if (rolledColor === 'black')  blackCount++;
+      totalSpins++;
+
+      yellowCountEl.textContent = yellowCount;
+      greenCountEl.textContent = greenCount;
+      blackCountEl.textContent = blackCount;
+      totalSpinsEl.textContent = totalSpins;
+
+      addToHistory(rolledColor, chosenColor, bet, win);
+      updateResultsScreen(rolledColor);
+
+      isSpinning = false;
+      spinBtn.disabled = false;
+
+      if (balance <= 0) {
+        handleNoChips();
+      } else {
+        startCountdown();
+      }
+    }
+
+    function handleNoChips() {
+      // brak żetonów – pokazujemy przycisk, zatrzymujemy auto-spin
+      resultEl.textContent = 'Skończyły się żetony.';
+      spinBtn.disabled = true;
+      clearInterval(countdownInterval);
+      timerValueEl.textContent = '-';
+      addChipsBtn.style.display = 'inline-block';
+    }
+
+    function showGameOverScreen() {
+      // dźwięk game over
+      gameOverSound.pause();
+      gameOverSound.currentTime = 0;
+      gameOverSound.play().catch(() => {});
+
+      // pełnoekranowy ekran końca gry
+      document.body.style.margin = '0';
+      document.body.style.background = '#c0392b';
+      document.body.style.color = '#000';
+      document.body.innerHTML = `
+        <div style="
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          height:100vh;
+          font-size:40px;
+          font-weight:bold;
+          text-align:center;
+        ">
+          NIE MA TAKIEJ OPCJI, KONIEC GRY
+        </div>
+      `;
+    }
+
+    function translateColor(color) {
+      switch (color) {
+        case 'yellow': return 'żółty';
+        case 'black': return 'czarny';
+        case 'green': return 'zielony';
+        default: return color;
+      }
+    }
+
+    function translateColorShort(color) {
+      switch (color) {
+        case 'yellow': return 'Żółty';
+        case 'black': return 'Czarny';
+        case 'green': return 'Zielony';
+        default: return '?';
+      }
+    }
+
+    function addToHistory(rolledColor, chosenColor, bet, win) {
+      const div = document.createElement('div');
+      div.className = 'history-entry';
+      div.textContent =
+        `Wynik: ${translateColor(rolledColor)}, Twój typ: ${translateColor(chosenColor)}, ` +
+        `zakład: ${bet}, wygrana: ${win}`;
+      historyEl.appendChild(div);
+      historyEl.scrollTop = historyEl.scrollHeight;
+    }
+
+    // ekran 13 ostatnich wyników – kwadraty w kolorach
+    function updateResultsScreen(color) {
+      lastResults.push(color);
+      if (lastResults.length > 13) {
+        lastResults.shift();
+      }
+
+      resultsScreenRow.innerHTML = '';
+      lastResults.forEach(c => {
+        const sq = document.createElement('div');
+        sq.className = 'result-square';
+        sq.style.backgroundColor = colorToHex(c);
+        resultsScreenRow.appendChild(sq);
+      });
+    }
+
+    function colorToHex(c) {
+      switch (c) {
+        case 'yellow': return '#f1c40f';
+        case 'black': return '#000000';
+        case 'green': return '#2ecc71';
+        default: return '#ffffff';
+      }
+    }
+
+    function startCountdown() {
+      clearInterval(countdownInterval);
+      countdown = 10;
+      timerValueEl.textContent = countdown;
+
+      countdownInterval = setInterval(() => {
+        countdown--;
+        if (countdown <= 0) {
+          clearInterval(countdownInterval);
+          timerValueEl.textContent = '0';
+          if (!isSpinning) {
+            spin();
+          }
+        } else {
+          timerValueEl.textContent = countdown;
+        }
+      }, 1000);
+    }
+
+    spinBtn.addEventListener('click', () => {
+      clearInterval(countdownInterval);
+      timerValueEl.textContent = '-';
+      spin();
+    });
+
+    addChipsBtn.addEventListener('click', showGameOverScreen);
+  </script>
+</body>
+</html>
